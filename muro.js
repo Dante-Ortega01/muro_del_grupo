@@ -1,34 +1,65 @@
-// let boton = document.querySelector("button");
+const lista = document.getElementById("lista");
 
-// boton.addEventListener("click", () => {
-//     let texto = prompt("Escribe tu recado");
+async function cargarRecados() {
+  const respuesta = await fetch("/api/recados");
+  const recados = await respuesta.json();
+  lista.replaceChildren();
+  if (recados.length === 0) {
+    const vacio = document.createElement("li");
+    vacio.className = "estado-vacio text-center py-5 w-100";
+    vacio.textContent = "Todavía no hay recados. ¡Publica el primero!";
+    lista.append(vacio);
+    return;
+  }
+  recados.forEach(mostrarRecado);
+}
 
-//     lista.innerHTML += 
-// })
+function mostrarRecado(recado) {
+  const tarjeta = document.createElement("li");
+  tarjeta.className = "card tarjeta-nota p-3";
 
-// publicarRecado = () => {
-//     let nombre = prompt("Escribe tu nombre");
-//     let texto = prompt("Escribe tu recado");
-//     let recado = document.createElement("div");
-//     recado.textContent = texto;
-//     document.getElementById("lista").append(recado);
-// }
+  const cuerpo = document.createElement("div");
+  cuerpo.className = "card-body";
 
-const publicarRecado = () => {
-  let nombre = prompt("Escribe tu nombre");
-  let texto = prompt("Escribe tu recado");
+  const autor = document.createElement("b");
+  autor.className = "autor-recado d-block text-uppercase small mb-3";
+  autor.textContent = `${recado.nombre}:`;
 
+  const texto = document.createElement("span");
+  texto.className = "texto-recado fs-5 text-dark d-block mb-3";
+  texto.textContent = recado.texto;
 
-  let tarjeta = document.createElement("div");
-//   tarjeta.className = "card tarjeta-nota bg-primary-subtle border-0 border-top border-primary border-4 rounded-4 shadow p-3";
+  const eliminar = document.createElement("button");
+  eliminar.className = "btn btn-sm btn-outline-secondary btn-eliminar";
+  eliminar.textContent = "Eliminar";
+  eliminar.addEventListener("click", () => eliminarRecado(recado.id));
 
-  tarjeta.innerHTML = `
-    <div class="card-body card tarjeta-nota bg-primary-subtle border-0 border-top border-primary border-4 rounded-4 shadow p-3" style=" transform: rotate(2deg);>
-      <b class="d-block text-uppercase text-info-emphasis small mb-2">${nombre}:</b>
-      <span class="texto-recado fs-5 text-dark">${texto}</span>
-    </div>
-  `;
+  cuerpo.append(autor, texto, eliminar);
+  tarjeta.append(cuerpo);
+  lista.append(tarjeta);
+}
 
-  document.getElementById("lista").append(tarjeta);
-  
-};
+async function publicarRecado() {
+  const nombre = prompt("Escribe tu nombre")?.trim();
+  if (!nombre) return;
+
+  const texto = prompt("Escribe tu recado")?.trim();
+  if (!texto) return;
+
+  const respuesta = await fetch("/api/recados", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ nombre, texto })
+  });
+
+  if (respuesta.ok) cargarRecados();
+  else alert("No se pudo publicar el recado.");
+}
+
+async function eliminarRecado(id) {
+  const respuesta = await fetch(`/api/recados/${id}`, { method: "DELETE" });
+  if (respuesta.ok) cargarRecados();
+  else alert("No se pudo eliminar el recado.");
+}
+
+cargarRecados().catch(() => alert("No se pudieron cargar los recados."));

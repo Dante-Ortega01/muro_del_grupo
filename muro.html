@@ -7,67 +7,100 @@
   <!-- Bootstrap 5 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    :root {
+      --tinta: #263a32;
+      --verde: #386b51;
+      --papel: #fbf8f0;
+    }
+    body {
+      color: var(--tinta);
+      background-color: var(--papel) !important;
+      background-image: radial-gradient(#d8d0bd 0.7px, transparent 0.7px);
+      background-size: 18px 18px;
+    }
+    .muro { max-width: 1100px; }
+    .encabezado { padding: 1.5rem 0 2rem; }
+    .etiqueta {
+      color: var(--verde);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .titulo-muro { color: var(--tinta); letter-spacing: -.045em; }
+    .subtitulo { color: #68776b; }
+    #lista { min-height: 8rem; align-content: flex-start; }
     .tarjeta-nota {
-      width: 17rem;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-      margin-bottom: 1rem;
-      margin-top: 2rem;
+      --papel-nota: #fff1bd;
+      --giro: -1.5deg;
+      position: relative;
+      width: min(17rem, 100%);
+      min-height: 12rem;
+      margin-top: .75rem;
+      border: 0;
+      border-radius: .35rem;
+      background: var(--papel-nota);
+      box-shadow: 0 .5rem 1rem #263a3218, 0 2px 4px #263a3210;
+      transform: rotate(var(--giro));
+      animation: aparecer .35s ease both;
+      transition: transform .2s ease, box-shadow .2s ease;
     }
-    .tarjeta-nota:hover {
-      transform: rotate(0deg) scale(1.05) !important;
-      box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.15) !important;
-      z-index: 10;
+    .tarjeta-nota:nth-child(4n + 2) { --papel-nota: #dff0df; --giro: 1.5deg; }
+    .tarjeta-nota:nth-child(4n + 3) { --papel-nota: #dcecf1; --giro: -1deg; }
+    .tarjeta-nota:nth-child(4n + 4) { --papel-nota: #f5dfd2; --giro: 2deg; }
+    .tarjeta-nota:hover, .tarjeta-nota:focus-within {
+      z-index: 1;
+      transform: translateY(-5px) rotate(0) scale(1.025);
+      box-shadow: 0 1rem 1.5rem #263a3220;
     }
+    .tarjeta-nota .card-body { display: flex; flex-direction: column; align-items: flex-start; }
+    .autor-recado { color: #52715d; letter-spacing: .08em; }
     .texto-recado {
-      font-family: "Arial Black", Gadget, sans-serif;
+      color: #263a32;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .btn-publicar {
+      border: 0;
+      background: var(--verde);
+      box-shadow: 0 .35rem .8rem #386b5133;
+      transition: transform .2s ease, background-color .2s ease;
+    }
+    .btn-publicar:hover { background: #2d583f; transform: translateY(-2px); }
+    .btn-publicar:focus-visible, .btn-eliminar:focus-visible { outline: 3px solid #d59c37; outline-offset: 3px; }
+    .btn-eliminar { margin-top: auto; opacity: .7; }
+    .btn-eliminar:hover { opacity: 1; }
+    .estado-vacio { color: #68776b; }
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px) rotate(var(--giro)); }
+      to { opacity: 1; transform: translateY(0) rotate(var(--giro)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 576px) {
+      .encabezado { padding: .5rem 0 1.5rem; }
+      .tarjeta-nota { width: 100%; max-width: 22rem; }
     }
   </style>
 
-  <script src="muro.js"></script>
+  <script src="muro.js" defer></script>
 
 </head>
-<body class="bg-light min-vh-100 py-5">
+<body class="min-vh-100 py-5">
 
-  <div class="container">
-    
-    <header class="text-center mb-5">
-      <h1 class="display-4 fw-bold text-dark mb-1">Muro del grupo</h1>
-      <p class="fs-4 fw-semibold text-warning">Recados de la clase</p>
+  <div class="container muro">
+    <header class="encabezado text-center">
+      <h1 class="titulo-muro display-3 fw-bold mb-2">Muro del grupo</h1>
+      <p class="subtitulo fs-5 mb-0">Ideas, avisos y recados para compartir</p>
     </header>
 
-
-    <div class="d-flex flex-wrap justify-content-center gap-4 mb-5">
-
-      <ul id="lista">
-
-       
-      <div class="card tarjeta-nota bg-success-subtle border-0 border-top border-success border-4 rounded-4 shadow p-3" style="transform: rotate(-3deg);">
-        <div class="card-body">
-          <b class="d-block text-uppercase text-success-emphasis small mb-2">Uriel:</b>
-          <span class="texto-recado fs-5 text-dark">Son las tres de la mañana</span>
-        </div>
-      </div>
-
-      <div class="card tarjeta-nota bg-warning-subtle border-0 border-top border-warning border-4 rounded-4 shadow p-3" style="transform: rotate(2deg);">
-        <div class="card-body">
-          <b class="d-block text-uppercase text-warning-emphasis small mb-2">Luis:</b>
-          <span class="texto-recado fs-5 text-dark">Y estoy en tu ventanar</span>
-        </div>
-      </div>
-
-      <div class="card tarjeta-nota bg-info-subtle border-0 border-top border-info border-4 rounded-4 shadow p-3" style="transform: rotate(-2deg);">
-        <div class="card-body">
-          <b class="d-block text-uppercase text-info-emphasis small mb-2">Dante:</b>
-          <span class="texto-recado fs-5 text-dark">Buscandote amor, responde por favor</span>
-        </div>
-      </div>
-      </ul>
-
-    </div>
+    <ul id="lista" class="list-unstyled d-flex flex-wrap justify-content-center gap-4 mb-5" aria-label="Recados publicados"></ul>
 
     <div class="text-center">
-      <button class="btn btn-warning text-white fw-bold fs-5 px-5 py-2 rounded-pill shadow" onclick="publicarRecado()">
-        Publicar recado
+      <button class="btn btn-publicar text-white fw-bold fs-5 px-5 py-3 rounded-pill" onclick="publicarRecado()">
+        <span aria-hidden="true">＋</span> Publicar un recado
       </button>
     </div>
   </div>
